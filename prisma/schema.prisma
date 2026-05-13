@@ -1,0 +1,57 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Vulnerability {
+  cve_id               String   @id
+  fecha_publicado      DateTime?
+  descripcion          String?
+  severidad_base       String?
+  score_base           Float?
+  complejidad          String?
+  exploitability_score Float?
+  impacto              String?
+  impact_score         Float?
+  vector               String? 
+  criteria             String?
+  cisa                 Boolean  @default(false) 
+  nuclei               Boolean  @default(false) 
+  nist                 Boolean  @default(false) 
+  known_exploited      Boolean  @default(false)
+  nuclei_template      String?  
+  es_weaponized        Boolean  @default(false)
+  acceso_remoto        Boolean  @default(false)
+  sin_auth             Boolean  @default(false)
+  salto_alcance        Boolean  @default(false)
+  timeline_explotacion String?
+  cwe_principal        String?
+
+  metrics              Metric?
+  affected_software    SoftwareRanking[]
+}
+
+model Metric {
+  cve_id               String        @id
+  vulnerability        Vulnerability @relation(fields: [cve_id], references: [cve_id])
+  cwe_id               String?
+  score_base           Float?        
+  impact_score         Float?
+  exploitability_score Float?
+  acceso_remoto        Boolean       @default(false)
+  sin_auth             Boolean       @default(false)
+}
+
+model SoftwareRanking {
+  id              Int           @id @default(autoincrement())
+  cve_id          String
+  vulnerability   Vulnerability @relation(fields: [cve_id], references: [cve_id])
+  vendor          String?
+  product         String?
+  tipo            String?
+  criteria        String?
+}
